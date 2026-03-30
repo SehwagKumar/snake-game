@@ -122,6 +122,8 @@ class Game:
         self.running = True
         self.paused = False
         self.game_over = False
+        self.base_speed = 10  # Base game speed
+        self.current_speed = self.base_speed
         
     def load_high_score(self):
         """Load high score from file"""
@@ -140,6 +142,11 @@ class Game:
                     file.write(str(self.high_score))
             except:
                 pass
+    def update_speed(self):
+        """Increase speed based on score"""
+        # Every 100 points, speed increases by 1, max 20
+        self.current_speed = min(self.base_speed + (self.score // 100), 20)
+        return self.current_speed
                 
     def update(self):
         """Update game state"""
@@ -159,6 +166,7 @@ class Game:
             self.snake.grow()
             self.score += 10
             self.food.randomize_position()
+            self.update_speed()
             
             # Make sure food doesn't spawn on snake
             while self.food.position in self.snake.body:
@@ -262,7 +270,7 @@ def main():
         if not game.paused and not game.game_over:
             move_delay += 1
             # Update game at speed frames per second
-            if move_delay >= speed:
+            if move_delay >= (10 - game.update_speed()):
                 game.update()
                 move_delay = 0
                 
